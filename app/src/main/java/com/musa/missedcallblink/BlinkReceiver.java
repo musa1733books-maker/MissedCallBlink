@@ -16,6 +16,16 @@ public class BlinkReceiver extends BroadcastReceiver {
         return pm.isScreenOn();
     }
 
+    @SuppressWarnings("deprecation")
+    private static boolean isLocked(Context ctx) {
+        android.app.KeyguardManager km =
+                (android.app.KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
+        if (android.os.Build.VERSION.SDK_INT >= 16) {
+            return km.isKeyguardLocked();
+        }
+        return km.inKeyguardRestrictedInputMode();
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         final Context app = context.getApplicationContext();
@@ -28,6 +38,10 @@ public class BlinkReceiver extends BroadcastReceiver {
 
         PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
         if (screenIsOn(pm)) {
+            // Screen on and phone unlocked: the user is looking at it, so calls are seen.
+            if (!isLocked(app)) {
+                Seen.ackNow(app);
+            }
             return; // screen already on, nothing to blink
         }
         if (!test && !MissedCalls.hasUnseen(app)) {

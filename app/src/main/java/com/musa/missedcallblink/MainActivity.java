@@ -112,7 +112,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Scheduler.scheduleNext(this); // makes sure the 2-minute checks are running
-        refreshStatus();
+        refreshStatus();       // shows the count first...
+        Seen.ackNow(this);     // ...then opening the app counts as seeing the calls
     }
 
     @Override
@@ -139,7 +140,7 @@ public class MainActivity extends Activity {
                         + "Battery optimization off: " + (battery ? "OK" : "NOT SET") + "\n"
                         + "Screen lock permission: " + (admin ? "OK" : "NOT SET (optional)") + "\n"
                         + "Exact alarms: " + (exact ? "OK" : "NOT SET") + "\n"
-                        + "Unseen missed calls now: " + (missed < 0 ? "?" : String.valueOf(missed))
+                        + "Missed calls since you last unlocked: " + (missed < 0 ? "?" : String.valueOf(missed))
                         + "\n");
     }
 }

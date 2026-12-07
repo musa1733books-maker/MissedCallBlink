@@ -10,7 +10,7 @@ final class MissedCalls {
     private MissedCalls() {
     }
 
-    /** Number of missed calls that have not been seen yet, or -1 if no permission. */
+    /** Missed calls since the user last unlocked the phone, or -1 if no permission. */
     static int count(Context ctx) {
         if (!hasPermission(ctx)) {
             return -1;
@@ -20,8 +20,10 @@ final class MissedCalls {
             c = ctx.getContentResolver().query(
                     CallLog.Calls.CONTENT_URI,
                     new String[]{CallLog.Calls._ID},
-                    CallLog.Calls.TYPE + "=? AND " + CallLog.Calls.NEW + "=1",
-                    new String[]{String.valueOf(CallLog.Calls.MISSED_TYPE)},
+                    CallLog.Calls.TYPE + "=? AND " + CallLog.Calls.DATE + ">?",
+                    new String[]{
+                            String.valueOf(CallLog.Calls.MISSED_TYPE),
+                            String.valueOf(Seen.get(ctx) - Seen.MARGIN_MS)},
                     null);
             return c == null ? 0 : c.getCount();
         } catch (Exception e) {
