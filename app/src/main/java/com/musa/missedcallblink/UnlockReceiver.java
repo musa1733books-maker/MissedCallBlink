@@ -8,6 +8,8 @@ import android.content.Intent;
 public class UnlockReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        Seen.ackNow(context.getApplicationContext());
+        Context app = context.getApplicationContext();
+        Seen.ackNow(app);
+        Notifier.cancel(app);
     }
 }

@@ -2,9 +2,9 @@ plugins {
     id 'com.android.application'
 }
 
-// The built APK file is named after this, e.g. MissedCallBlink_V003-debug.apk
+// The built APK file is named after this, e.g. MissedCallBlink_V004-debug.apk
 base {
-    archivesName = "MissedCallBlink_V003"
+    archivesName = "MissedCallBlink_V004"
 }
 
 android {
@@ -15,8 +15,8 @@ android {
         applicationId "com.musa.missedcallblink"
         minSdk 14
         targetSdk 34
-        versionCode 3
-        versionName "V003"
+        versionCode 4
+        versionName "V004"
     }
 
     buildTypes {

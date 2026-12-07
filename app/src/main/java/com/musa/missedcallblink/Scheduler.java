@@ -8,16 +8,15 @@ import android.os.Build;
 import android.os.SystemClock;
 
 final class Scheduler {
-    static final long INTERVAL_MS = 2 * 60 * 1000L;
     private static final int CODE_PERIODIC = 0;
     private static final int CODE_TEST = 1;
 
     private Scheduler() {
     }
 
-    /** Schedules the next regular check in 2 minutes (replaces any earlier one). */
+    /** Schedules the next regular check (interval from settings; replaces any earlier one). */
     static void scheduleNext(Context ctx) {
-        schedule(ctx, INTERVAL_MS, CODE_PERIODIC, false);
+        schedule(ctx, Config.intervalMs(ctx), CODE_PERIODIC, false);
     }
 
     /** Schedules a one-off test blink (ignores the missed-call check). */

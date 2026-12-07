@@ -8,23 +8,29 @@ import android.os.Looper;
 import android.os.PowerManager;
 
 /**
- * Screen pattern: ON 1s, OFF 1s, ON 1s, OFF.
+ * Screen pattern from the settings: (ON x ms, OFF y ms) repeated N times, ending OFF.
  * "ON" = wake the screen with a wake lock. "OFF" = release it and lock the device
  * (lock needs the device-admin permission; without it the screen turns off by the
  * system timeout instead).
  */
 final class Blinker {
-    private static final long STEP_MS = 1000L;
+    /** The receiver is released after this long even if the pattern is still running. */
+    private static final long RECEIVER_MAX_MS = 8000L;
 
     private Blinker() {
     }
 
     @SuppressWarnings("deprecation")
     static void run(final Context ctx, final Runnable done) {
+        final int n = Config.blinks(ctx);
+        final long onMs = Config.onMs(ctx);
+        final long offMs = Config.offMs(ctx);
+        final long end = Config.patternMs(ctx); // time of the last OFF
+
         final PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
         final PowerManager.WakeLock keepCpu =
                 pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "missedcallblink:cpu");
-        keepCpu.acquire(10_000L);
+        keepCpu.acquire(end + 3000L);
 
         final PowerManager.WakeLock screen = pm.newWakeLock(
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
@@ -35,7 +41,7 @@ final class Blinker {
             @Override
             public void run() {
                 if (!screen.isHeld()) {
-                    screen.acquire(STEP_MS + 500);
+                    screen.acquire(onMs + 500);
                 }
             }
         };
@@ -51,20 +57,26 @@ final class Blinker {
         final Runnable finish = new Runnable() {
             @Override
             public void run() {
+                if (screen.isHeld()) {
+                    screen.release();
+                }
                 if (keepCpu.isHeld()) {
                     keepCpu.release();
-                }
-                if (done != null) {
-                    done.run();
                 }
             }
         };
 
-        h.post(on);                          // t=0  ON
-        h.postDelayed(off, STEP_MS);         // t=1s OFF
-        h.postDelayed(on, 2 * STEP_MS);      // t=2s ON
-        h.postDelayed(off, 3 * STEP_MS);     // t=3s OFF
-        h.postDelayed(finish, 3 * STEP_MS + 300);
+        long t = 0;
+        for (int i = 0; i < n; i++) {
+            h.postDelayed(on, t);
+            t += onMs;
+            h.postDelayed(off, t);
+            t += offMs;
+        }
+        h.postDelayed(finish, end + 300L);
+        if (done != null) {
+            h.postDelayed(done, Math.min(end + 300L, RECEIVER_MAX_MS));
+        }
     }
 
     private static void lockScreen(Context ctx) {
