@@ -25,7 +25,11 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Show APK files
+        run: find . -name "*.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: MissedCallBlink-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: MissedCallBlink-build-${{ github.run_number }}
+          path: "**/*.apk"
+          if-no-files-found: error
